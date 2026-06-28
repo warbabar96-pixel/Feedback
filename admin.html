@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WarTech – Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0F1B2D; --navy-mid: #1A2E47; --amber: #F59E0B;
+    --slate-light: #94A3B8; --bg: #F8FAFC; --white: #FFFFFF;
+    --border: #E2E8F0; --danger: #EF4444; --text: #1E293B; --text-muted: #64748B;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .hidden { display: none !important; }
+
+  /* ── LOGIN SCREEN ── */
+  #login-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    padding: 24px;
+  }
+
+  .login-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+  }
+
+  .login-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .logo-icon { width: 44px; height: 44px; }
+
+  .login-logo .brand { font-size: 18px; font-weight: 700; color: var(--navy); letter-spacing: 0.05em; }
+  .login-logo .sub { font-size: 11px; color: var(--amber); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  .login-card h2 { font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .login-card p { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+
+  .form-group { margin-bottom: 18px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 7px; }
+
+  input[type="password"] {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 11px 14px; font-family: 'Inter', sans-serif; font-size: 14px;
+    color: var(--text); background: var(--bg); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="password"]:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(245,158,11,0.12); background: var(--white); }
+
+  .error-msg { font-size: 12px; color: var(--danger); margin-top: 6px; display: none; }
+
+  .btn-primary {
+    width: 100%; background: var(--amber); color: var(--navy); border: none;
+    border-radius: 9px; padding: 13px 24px; font-family: 'Inter', sans-serif;
+    font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { background: #D97706; }
+  .btn-primary:active { transform: scale(0.99); }
+
+  .back-link { display: block; text-align: center; margin-top: 16px; font-size: 13px; color: var(--slate-light); text-decoration: none; }
+  .back-link:hover { color: var(--amber); }
+
+  /* ── ADMIN PANEL ── */
+  #admin-panel { display: none; }
+
+  .admin-header {
+    background: var(--navy); padding: 0 28px; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25); position: sticky; top: 0; z-index: 100;
+  }
+
+  .admin-header .left { display: flex; align-items: center; gap: 12px; }
+  .admin-header .title { font-size: 15px; font-weight: 600; color: #fff; }
+  .admin-header .title span { color: var(--amber); }
+
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+
+  .btn-logout {
+    background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3);
+    color: #FCA5A5; font-family: 'Inter', sans-serif; font-size: 12px;
+    padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-logout:hover { background: rgba(239,68,68,0.22); }
+
+  .btn-back {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+    color: var(--slate-light); font-family: 'Inter', sans-serif; font-size: 12px;
+    padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-back:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+
+  .admin-container { max-width: 920px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  /* stats */
+  .admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+  @media (max-width: 500px) { .admin-stats { grid-template-columns: 1fr 1fr; } }
+
+  .stat-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 16px; text-align: center;
+  }
+  .stat-card .num { font-size: 30px; font-weight: 700; color: var(--navy); }
+  .stat-card .lbl { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* toolbar */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+
+  .section-heading { font-size: 14px; font-weight: 600; color: var(--navy); }
+
+  .btn-clear-all {
+    background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25);
+    color: #EF4444; font-family: 'Inter', sans-serif; font-size: 12px;
+    padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-clear-all:hover { background: rgba(239,68,68,0.15); }
+
+  /* feedback cards */
+  .feedback-list { display: flex; flex-direction: column; gap: 14px; }
+
+  .fb-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 16px; align-items: start;
+    transition: box-shadow 0.2s;
+  }
+  .fb-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+
+  .fb-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .fb-name { font-size: 15px; font-weight: 600; color: var(--navy); }
+
+  .btn-delete {
+    background: none; border: none; cursor: pointer;
+    color: #CBD5E1; font-size: 16px; padding: 2px 6px;
+    border-radius: 4px; transition: color 0.2s, background 0.2s;
+    line-height: 1;
+  }
+  .btn-delete:hover { color: var(--danger); background: rgba(239,68,68,0.08); }
+
+  .fb-contact { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+  .fb-contact span + span::before { content: ' · '; }
+
+  .fb-message {
+    font-size: 14px; color: var(--text); line-height: 1.65;
+    background: var(--bg); border-radius: 8px;
+    padding: 10px 12px; border: 1px solid var(--border);
+  }
+
+  .fb-timestamp { font-size: 11px; color: var(--slate-light); margin-top: 10px; }
+
+  .fb-img {
+    width: 96px; height: 96px; object-fit: cover;
+    border-radius: 8px; border: 1px solid var(--border);
+    cursor: zoom-in; flex-shrink: 0; transition: opacity 0.2s;
+  }
+  .fb-img:hover { opacity: 0.82; }
+
+  .empty-state { text-align: center; padding: 56px 20px; color: var(--text-muted); }
+  .empty-state .icon { font-size: 44px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* lightbox */
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 300; padding: 20px; cursor: zoom-out;
+  }
+  .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN SCREEN ── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg class="logo-icon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="16" fill="#F59E0B"/>
+        <polygon points="40,12 68,28 68,52 40,68 12,52 12,28" fill="#0F1B2D" stroke="#F59E0B" stroke-width="2"/>
+        <text x="40" y="48" text-anchor="middle" font-family="'Inter',sans-serif" font-size="22" font-weight="700" fill="#F59E0B">W</text>
+      </svg>
+      <div>
+        <div class="brand">WarTech</div>
+        <div class="sub">Admin Panel</div>
+      </div>
+    </div>
+
+    <h2>🔐 Secure Access</h2>
+    <p>Enter your admin access code to view the feedback dashboard.</p>
+
+    <div class="form-group">
+      <label>Access Code</label>
+      <input type="password" id="admin-code" placeholder="Enter code…"
+        onkeydown="if(event.key==='Enter') verifyLogin()" />
+      <p class="error-msg" id="code-error">Incorrect code. Please try again.</p>
+    </div>
+
+    <button class="btn-primary" onclick="verifyLogin()">Enter Dashboard</button>
+    <a class="back-link" href="wartech-feedback.html">← Back to Feedback Form</a>
+  </div>
+</div>
+
+<!-- ── ADMIN PANEL ── -->
+<div id="admin-panel">
+
+  <div class="admin-header">
+    <div class="left">
+      <svg style="width:32px;height:32px;" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="80" height="80" rx="16" fill="#F59E0B"/>
+        <polygon points="40,12 68,28 68,52 40,68 12,52 12,28" fill="#0F1B2D" stroke="#F59E0B" stroke-width="2"/>
+        <text x="40" y="48" text-anchor="middle" font-family="'Inter',sans-serif" font-size="22" font-weight="700" fill="#F59E0B">W</text>
+      </svg>
+      <div class="title">WarTech <span>Admin Panel</span></div>
+    </div>
+    <div class="header-actions">
+      <a class="btn-back" href="wartech-feedback.html">← Feedback Form</a>
+      <button class="btn-logout" onclick="logout()">Log Out</button>
+    </div>
+  </div>
+
+  <div class="admin-container">
+
+    <div class="admin-stats">
+      <div class="stat-card">
+        <div class="num" id="stat-total">0</div>
+        <div class="lbl">Total Reports</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="stat-with-img">0</div>
+        <div class="lbl">With Screenshot</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="stat-today">0</div>
+        <div class="lbl">Today</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <p class="section-heading">All Feedback</p>
+      <button class="btn-clear-all" onclick="clearAll()">🗑 Clear All</button>
+    </div>
+
+    <div class="feedback-list" id="feedback-list"></div>
+
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox hidden" id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt="Screenshot" />
+</div>
+
+<script>
+  const STORE_KEY = 'wartech_feedbacks';
+  const ADMIN_CODE = '1234'; // ← Change your code here
+
+  function getFeedbacks() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { return []; }
+  }
+
+  function saveFeedbacks(arr) {
+    localStorage.setItem(STORE_KEY, JSON.stringify(arr));
+  }
+
+  function verifyLogin() {
+    const code = document.getElementById('admin-code').value;
+    if (code === ADMIN_CODE) {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('admin-panel').style.display = 'block';
+      renderFeedbacks();
+    } else {
+      document.getElementById('code-error').style.display = 'block';
+    }
+  }
+
+  function logout() {
+    document.getElementById('admin-panel').style.display = 'none';
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('admin-code').value = '';
+    document.getElementById('code-error').style.display = 'none';
+  }
+
+  function renderFeedbacks() {
+    const list = getFeedbacks();
+    const today = new Date().toDateString();
+
+    document.getElementById('stat-total').textContent = list.length;
+    document.getElementById('stat-with-img').textContent = list.filter(f => f.image).length;
+    document.getElementById('stat-today').textContent = list.filter(f => new Date(f.timestamp).toDateString() === today).length;
+
+    const container = document.getElementById('feedback-list');
+
+    if (list.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📭</div>
+          <p>No feedback submitted yet.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(f => `
+      <div class="fb-card" id="card-${f.id}">
+        <div>
+          <div class="fb-top">
+            <div class="fb-name">${escHtml(f.name)}</div>
+            <button class="btn-delete" onclick="deleteFeedback(${f.id})" title="Delete">✕</button>
+          </div>
+          <div class="fb-contact">
+            <span>📧 ${escHtml(f.email)}</span>
+            ${f.phone ? `<span>📞 ${escHtml(f.phone)}</span>` : ''}
+          </div>
+          <div class="fb-message">${escHtml(f.message)}</div>
+          <div class="fb-timestamp">🕐 ${formatDate(f.timestamp)}</div>
+        </div>
+        ${f.image ? `<img class="fb-img" src="${f.image}" alt="Screenshot" onclick="openLightbox(${f.id})" />` : '<div></div>'}
+      </div>
+    `).join('');
+  }
+
+  function deleteFeedback(id) {
+    if (!confirm('Delete this feedback?')) return;
+    const list = getFeedbacks().filter(f => f.id !== id);
+    saveFeedbacks(list);
+    renderFeedbacks();
+  }
+
+  function clearAll() {
+    if (!confirm('Delete ALL feedback? This cannot be undone.')) return;
+    saveFeedbacks([]);
+    renderFeedbacks();
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    return d.toLocaleString('en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function openLightbox(id) {
+    const fb = getFeedbacks().find(f => f.id === id);
+    if (!fb || !fb.image) return;
+    document.getElementById('lightbox-img').src = fb.image;
+    document.getElementById('lightbox').classList.remove('hidden');
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.add('hidden');
+  }
+</script>
+</body>
+</html>
